@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Transport — QR Pay Deluxe</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b122e; --bg2:#121a41; --card:#1b2c7f; --text:#e9edff; --muted:#9ea9ff; --accent:#34d399; --blue:#60a5fa; --danger:#ef4444; --glass:rgba(255,255,255,.08);
+    }
+    [data-theme="light"]{ --bg:#eef2ff; --bg2:#ffffff; --card:#ffffff; --text:#0f172a; --muted:#4f46e5; --accent:#10b981; --blue:#2563eb; --danger:#ef4444; --glass:rgba(0,0,0,.06); }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial; background: radial-gradient(1200px 900px at 20% -10%, #2f44c922 0%, transparent 50%),linear-gradient(180deg, var(--bg), var(--bg2)); color:var(--text); display:flex; align-items:center; justify-content:center; padding:20px}
+    .app{width:100%; max-width:430px}
+
+    .top{display:flex; align-items:center; justify-content:space-between; opacity:.9; font-size:13px; margin-bottom:10px}
+    .switches{display:flex; gap:8px; align-items:center}
+    .toggle, select{border:1px solid #ffffff22; background:var(--glass); color:var(--text); border-radius:12px; padding:8px 10px; cursor:pointer}
+
+    .card{position:relative; background:linear-gradient(135deg,#4361ee, #1b2c7f 70%); border-radius:22px; padding:20px; box-shadow:0 18px 50px rgba(0,0,0,.35); overflow:hidden; isolation:isolate}
+    .card:before{content:""; position:absolute; inset:auto -50px -90px auto; width:260px; height:260px; background:conic-gradient(from 140deg,#fff8, #fff0 40%); border-radius:50%; filter:blur(14px); opacity:.25; z-index:-1}
+    .brand{display:flex; justify-content:space-between; font-weight:800; letter-spacing:.6px}
+    .balance{margin:12px 0 6px; font-weight:800; font-size:30px}
+    .balance small{font-size:13px; font-weight:600; opacity:.85}
+    .card-number{opacity:.92; font-size:15px; letter-spacing:.5px}
+    .cta{display:flex; gap:10px; margin-top:12px}
+    .primary{position:relative; flex:1; display:flex; align-items:center; justify-content:center; height:44px; border:none; border-radius:14px; cursor:pointer; background:linear-gradient(90deg, #10b981, #34d399); color:#fff; font-weight:800; letter-spacing:.3px; box-shadow:0 10px 28px rgba(52, 211, 153,.35); transition:transform .12s ease, filter .2s ease}
+    .primary:hover{transform:translateY(-1px); filter:saturate(1.06)}
+
+    .section{background:var(--glass); border:1px solid #ffffff22; border-radius:18px; padding:16px; margin-top:16px; backdrop-filter: blur(10px)}
+    .section h3{margin:0 0 10px; font-size:16px}
+
+    .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px}
+    .btn{display:flex; flex-direction:column; gap:6px; align-items:center; justify-content:center; text-align:center; padding:14px; border-radius:14px; border:1px solid #ffffff22; background:#ffffff12; color:var(--text); font-weight:700; cursor:pointer; transition: transform .14s ease, background .2s ease, box-shadow .2s ease}
+    .btn:hover{transform:translateY(-1px); background:#ffffff18; box-shadow:0 10px 26px rgba(0,0,0,.2)}
+    .btn.accent{background: var(--accent); border-color:var(--accent); color:#042b1f}
+    .btn.blue{background: var(--blue); border-color:var(--blue); color:#fff}
+    .btn.gray{background:#6b7280; border-color:#6b7280; color:#fff}
+    .btn.disabled{opacity:.45; pointer-events:none}
+    .btn span{font-size:12px; opacity:.95; font-weight:600}
+
+    nav{display:flex; justify-content:space-around; gap:6px; margin-top:18px; background:#ffffff12; border:1px solid #ffffff22; border-radius:14px; padding:10px}
+    nav a{flex:1; text-align:center; text-decoration:none; color:var(--text); opacity:.9; font-size:12px}
+    nav a.active{opacity:1; font-weight:800}
+
+    .page{display:none}
+    .page.active{display:block; animation:fade .25s ease}
+    @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+
+    .field{display:flex; flex-direction:column; gap:8px; margin-bottom:12px}
+    .field label{font-size:13px; opacity:.9}
+    .field input{width:100%; padding:12px 14px; border-radius:12px; border:1px solid #ffffff22; background:var(--bg2); color:var(--text)}
+
+    .history{max-height:200px; overflow-y:auto; font-size:13px}
+    .history div{padding:6px 0; border-bottom:1px dashed #ffffff22}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="switches">
+      <select id="lang">
+        <option value="uz">UZ</option>
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+      </select>
+      <button class="toggle" id="themeToggle">🌙</button>
+    </div>
+    <div id="datetime"></div>
+  </div>
+
+  <div class="card">
+    <div class="brand">Transport Card<span id="marshrut">Bus 21</span></div>
+    <div class="balance"><span id="balance">0</span> <small>so'm</small></div>
+    <div class="card-number">8600 **** **** 1234</div>
+    <div class="cta">
+      <button class="primary" id="qrBtn">QR To'lov</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Tarix</h3>
+    <div class="history" id="history"></div>
+  </div>
+
+  <div class="section">
+    <h3>Marshrut va Vaqt</h3>
+    <div id="routeInfo">🚌 Marshrut: 21 | ⏰ 08:00 - 22:00</div>
+    <div class="field">
+      <label for="route">Marshrut nomi</label>
+      <input id="route" type="text" placeholder="Masalan: Bus 12">
+    </div>
+    <div class="field">
+      <label for="time">Vaqt</label>
+      <input id="time" type="time">
+    </div>
+    <button class="primary" id="saveRoute">Saqlash</button>
+  </div>
+</div>
+
+<script>
+  let balance = 50000;
+  let count = 0;
+  const balanceEl = document.getElementById('balance');
+  const historyEl = document.getElementById('history');
+  const routeInfo = document.getElementById('routeInfo');
+  balanceEl.innerText = balance;
+
+  document.getElementById('qrBtn').addEventListener('click',()=>{
+    count++;
+    let amount = 0;
+    if(count===1){amount=1700}
+    else if(count===2){amount=700}
+    else if(count===3){amount=0}
+    balance -= amount;
+    if(balance<0) balance=0;
+    balanceEl.innerText = balance;
+    let item=document.createElement('div');
+    item.textContent=`-${amount} so'm | Qoldiq: ${balance}`;
+    historyEl.prepend(item);
+  });
+
+  document.getElementById('themeToggle').onclick=()=>{
+    document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  }
+
+  setInterval(()=>{
+    document.getElementById('datetime').textContent=new Date().toLocaleString();
+  },1000);
+
+  document.getElementById('saveRoute').onclick=()=>{
+    const route=document.getElementById('route').value;
+    const time=document.getElementById('time').value;
+    if(route||time){
+      routeInfo.textContent=`🚌 Marshrut: ${route||'Nomaʼlum'} | ⏰ ${time||'—'}`;
+    }
+  }
+</script>
+</body>
+</html>
